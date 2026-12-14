@@ -1,0 +1,28 @@
+name: check
+on:
+  push:
+    branches: ['check/**']
+permissions:
+  contents: read
+jobs:
+  full:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, python: '3.10', docker: 'true' }
+          - { os: ubuntu-24.04, python: '3.14', docker: 'true' }
+          - { os: macos-latest, python: '3.11', docker: 'false' }
+    steps:
+      - uses: actions/checkout@v6
+      - if: matrix.docker == 'true'
+        run: sudo apt-get update && sudo apt-get install -y msodbcsql18
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: '${{ matrix.python }}' }
+      - run: uv sync --all-extras --dev
+      - run: uv run ruff check && uv run ruff format --check && uv run python lint_examples.py
+      - run: |
+          if [ "${{ matrix.docker }}" = true ]; then WORKERS=4; else WORKERS=auto; export DOCKER_HOST=unix:///dev/null; fi
+          uv run pytest -n "$WORKERS" --dist loadfile
