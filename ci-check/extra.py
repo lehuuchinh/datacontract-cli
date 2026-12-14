@@ -17,4 +17,6 @@ print("EXTRA", MODE, "400 random contracts, do not compile:", sum(not v for v in
 if MODE == "new": OLD.write_text(json.dumps(out))
 else:
     new = json.loads(OLD.read_text()); print("EXTRA compiled before:", sum(ok.values()), "of them changed:", sum(new[str(k)] != out[k] for k in out if ok[k]))
-    for k in [k for k in out if ok[k] and new[str(k)] != out[k]][:2]: print(out[k], "\n--- new\n", new[str(k)])
+    import difflib
+    for k in [k for k in out if ok[k] and new[str(k)] != out[k]]:
+        print("SEED", k); print("\n".join(l for l in difflib.unified_diff(out[k].splitlines(), new[str(k)].splitlines(), lineterm="", n=0) if l[0] in "+-"))
