@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `datacontract import json` reads the columns of a JSON array that is written on one line, instead of importing a schema without properties (@lehuuchinh)
 - `datacontract test` gives each check its own result when several rules make the same kind of check (#1876 @SreeramaYeshwanthGowd)
   - **breaking:** this applies new keys to the checks of `exclusiveMinimum`, `exclusiveMaximum`, and of a schema-level `duplicateValues` rule
+- `datacontract export go` writes code that compiles: it imports `time` when a field needs it, maps `logicalType: timestamp` to `time.Time`, keeps a multi-line description in one comment, and turns names such as `order-id` into Go identifiers (@lehuuchinh)
 
 ## [1.2.12] - 2026-12-03
 
