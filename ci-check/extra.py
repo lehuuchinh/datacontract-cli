@@ -12,3 +12,6 @@ print("EXTRA", MODE, "5000 random contracts, not valid Avro:", sum(bad.values())
 if MODE == "new": OLD.write_text(json.dumps(out))
 else:
     new = json.loads(OLD.read_text()); print("EXTRA valid before:", len(out), "of them changed:", sum(new.get(str(k)) != v for k, v in out.items()))
+    import difflib
+    for k in [k for k in out if new.get(str(k)) != out[k]]:
+        print("SEED", k); print("\n".join(l for l in difflib.unified_diff(out[k].splitlines(), new[str(k)].splitlines(), lineterm="", n=4)))
