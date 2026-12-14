@@ -1,0 +1,45 @@
+name: check
+on:
+  push:
+    branches: ['check/**']
+permissions:
+  contents: read
+jobs:
+  suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { python: ['3.10', '3.14'] }
+    env: { DOCKER_HOST: 'unix:///dev/null' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: '${{ matrix.python }}' }
+      - run: uv sync --all-extras --dev
+      - run: uv run ruff check --extend-exclude ci-check && uv run ruff format --check --extend-exclude ci-check
+      - run: uv run python lint_examples.py
+        if: matrix.python == '3.14'
+      - name: Tests of the touched parts and their neighbours
+        working-directory: tests
+        run: uv run pytest -q -p no:cacheprovider $(cat ../ci-check/tests) 2>&1 | tail -n 15; exit ${PIPESTATUS[0]}
+  more:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env: { DOCKER_HOST: 'unix:///dev/null' }
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: '3.12' }
+      - uses: actions/setup-go@v6
+        with: { go-version: stable, cache: false }
+      - run: uv sync --all-extras --dev
+      - run: uv run python ci-check/breaks.py
+      - run: uv run python ci-check/extra.py new
+      - name: The new tests and the extra cases on the old code
+        run: |
+          git fetch -q https://github.com/datacontract/datacontract-cli.git main
+          git checkout -q FETCH_HEAD -- datacontract
+          (cd tests && uv run pytest -q -p no:cacheprovider $(cat ../ci-check/own) 2>&1 | tail -n 15) || true
+          uv run python ci-check/extra.py old || true
