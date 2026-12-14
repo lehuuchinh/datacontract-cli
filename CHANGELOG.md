@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `datacontract import protobuf` keeps `map<...>` fields, which it dropped, stops at a message that contains itself instead of failing with a `RecursionError`, and follows `import public` (@lehuuchinh)
 - `datacontract breaking` grades changes to tables and columns named `quality`, `relationships`, `required` or `physicalName` like any other table or column, instead of missing them or failing (#1878 @SreeramaYeshwanthGowd)
 - `datacontract test` and `datacontract export sodacl` read a server `format` in any case, such as `CSV`, like its lower-case spelling (#1877 @SreeramaYeshwanthGowd)
+- `datacontract export avro` writes a valid schema for array items without a name, for arrays and maps of enums, and for objects that share a name, such as an `address` in two objects (@lehuuchinh)
 - `datacontract import databricks` writes `physicalType: view` for views, materialized views and metric views, instead of `table` (#1895 @keithSchumacher)
 - `datacontract import json` reads the columns of a JSON array that is written on one line, instead of importing a schema without properties (@lehuuchinh)
 - `datacontract test` gives each check its own result when several rules make the same kind of check (#1876 @SreeramaYeshwanthGowd)
